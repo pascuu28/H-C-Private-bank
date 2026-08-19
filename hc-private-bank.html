@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H&C Private Bank</title>
+<style>
+  :root{
+    --ink: #0a0f1a;
+    --panel: #0f1726;
+    --panel-2: #121d30;
+    --line: #24334a;
+    --gold: #c9a664;
+    --gold-soft: #a98f5c;
+    --ivory: #ece6d8;
+    --ivory-dim: #9aa3b5;
+    --sage: #3c5c4c;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--ink);
+  }
+
+  body{
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: var(--ivory);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 18px 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 800px 500px at 50% -10%, rgba(201,166,100,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 600px at 90% 100%, rgba(60,92,76,0.14), transparent 55%),
+      var(--ink);
+    z-index: -2;
+  }
+  body::after{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 42px 42px;
+    z-index: -1;
+    mask-image: radial-gradient(ellipse 900px 700px at 50% 30%, black, transparent 75%);
+  }
+
+  .wrap{
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Header / brand mark */
+  .brandmark{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 34px;
+    opacity: 0;
+    animation: fadeUp .7s ease forwards .05s;
+  }
+  .brandmark .glyph{
+    width: 30px; height: 30px;
+    border: 1px solid var(--gold-soft);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13px;
+    color: var(--gold);
+  }
+  .brandmark .txt{
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+
+  /* THE CARD */
+  .stage{
+    perspective: 1400px;
+    width: 100%;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards .15s;
+  }
+
+  .card{
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.586 / 1;
+    border-radius: 20px;
+    background:
+      linear-gradient(155deg, var(--panel-2) 0%, var(--panel) 46%, #0b1220 100%);
+    border: 1px solid rgba(201,166,100,0.25);
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.65),
+      0 8px 24px -8px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.04);
+    padding: clamp(18px, 5.2vw, 30px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--ivory);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform .35s ease;
+  }
+
+  /* fine engraved texture */
+  .card::before{
+    content:"";
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 5px);
+    opacity: .5;
+    pointer-events: none;
+  }
+
+  /* light sweep — signature element */
+  .sweep{
+    position: absolute;
+    top: -60%;
+    left: -30%;
+    width: 55%;
+    height: 220%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.16) 45%, rgba(201,166,100,0.22) 52%, transparent 70%);
+    transform: rotate(12deg);
+    pointer-events: none;
+    animation: sweepMove 4.2s ease-in-out .9s 1;
+  }
+
+  @keyframes sweepMove{
+    0%{ left: -40%; }
+    100%{ left: 130%; }
+  }
+
+  .card:hover .sweep2{
+    opacity: 1;
+  }
+  .sweep2{
+    position: absolute;
+    top: -60%;
+    left: -140%;
+    width: 45%;
+    height: 220%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.10) 50%, transparent 80%);
+    transform: rotate(12deg);
+    pointer-events: none;
+    opacity: 0;
+    transition: left 1.1s ease, opacity .3s ease;
+  }
+  .card:hover .sweep2{ left: 130%; }
+
+  .row-top{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+
+  .bank-name{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-size: clamp(18px, 4.6vw, 22px);
+    color: var(--ivory);
+    line-height: 1.15;
+  }
+  .bank-name .amp{
+    color: var(--gold);
+    font-style: italic;
+  }
+  .bank-tier{
+    margin-top: 4px;
+    font-size: 9.5px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+
+  .contactless{
+    width: 22px; height: 22px;
+    opacity: .85;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .row-chip{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .chip{
+    width: 44px; height: 34px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #e8d9ad, #b99b5e 55%, #8f7541);
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.25);
+    overflow: hidden;
+  }
+  .chip::before, .chip::after{
+    content:"";
+    position: absolute;
+    background: rgba(0,0,0,0.28);
+  }
+  .chip::before{ top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
+  .chip::after{ left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
+
+  .bottom{
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .number{
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(15px, 4.6vw, 19px);
+    letter-spacing: 0.14em;
+    color: var(--ivory);
+    text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+  }
+
+  .meta-row{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .meta-block .label{
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    margin-bottom: 5px;
+  }
+  .meta-block .value{
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    font-size: clamp(12.5px, 3.4vw, 14.5px);
+    letter-spacing: 0.02em;
+  }
+  .meta-block.right{ text-align: right; }
+
+  /* Details panel below the card */
+  .details{
+    width: 100%;
+    margin-top: 26px;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards .35s;
+  }
+
+  .detail-line{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .detail-line:last-child{ border-bottom: none; }
+
+  .detail-label{
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+  .detail-value{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    color: var(--ivory);
+    text-align: right;
+  }
+  .detail-value.gold{ color: var(--gold); font-weight: 600; }
+  .detail-value.sage{ color: #8fb39e; font-weight: 600; }
+
+  .status{
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards .5s;
+  }
+  .status .dot{
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #74c69d;
+    box-shadow: 0 0 0 3px rgba(116,198,157,0.18);
+  }
+  .status span{
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+
+  .footnote{
+    margin-top: 30px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--ivory-dim);
+    max-width: 340px;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards .62s;
+  }
+  .footnote em{
+    color: var(--gold-soft);
+    font-style: italic;
+  }
+
+  @keyframes fadeUp{
+    from{ opacity: 0; transform: translateY(14px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sweep{ animation: none; opacity: 0; }
+    .brandmark, .stage, .details, .status, .footnote{ animation: none; opacity: 1; }
+  }
+
+  /* subtle tilt on pointer, disabled on touch-only devices via hover check */
+  @media (hover: hover){
+    .stage:hover .card{
+      transform: rotateX(2deg) rotateY(-3deg);
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <div class="brandmark">
+      <div class="glyph">H·C</div>
+      <div class="txt">Banca privada</div>
+    </div>
+
+    <div class="stage">
+      <div class="card" id="card">
+        <div class="sweep"></div>
+        <div class="sweep2"></div>
+
+        <div class="row-top">
+          <div>
+            <div class="bank-name">H<span class="amp">&amp;</span>C Private Bank</div>
+            <div class="bank-tier">Cuenta personal</div>
+          </div>
+          <svg class="contactless" viewBox="0 0 24 24" fill="none" stroke="#c9a664" stroke-width="1.6" stroke-linecap="round">
+            <path d="M8.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M11.5 5.5a9 9 0 0 1 0 13"/>
+            <path d="M14.5 2.5a13 13 0 0 1 0 19"/>
+          </svg>
+        </div>
+
+        <div class="row-chip">
+          <div class="chip"></div>
+        </div>
+
+        <div class="bottom">
+          <div class="number">1657&nbsp; 0609&nbsp; 1997&nbsp; 2503</div>
+          <div class="meta-row">
+            <div class="meta-block">
+              <div class="label">Titular</div>
+              <div class="value">Helen Manco Montoya</div>
+            </div>
+            <div class="meta-block right">
+              <div class="label">Caduca</div>
+              <div class="value">Nunca</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="details">
+      <div class="detail-line">
+        <div class="detail-label">Importe disponible</div>
+        <div class="detail-value gold">500,00 €</div>
+      </div>
+      <div class="detail-line">
+        <div class="detail-label">Titular</div>
+        <div class="detail-value">Helen Manco Montoya</div>
+      </div>
+      <div class="detail-line">
+        <div class="detail-label">Caducidad</div>
+        <div class="detail-value sage">Nunca</div>
+      </div>
+    </div>
+
+    <div class="status">
+      <div class="dot"></div>
+      <span>Tarjeta activa</span>
+    </div>
+
+    <div class="footnote">Para <em>Helen</em>, sin fecha de caducidad, sin límite de cariño.</div>
+
+  </div>
+
+</body>
+</html>
